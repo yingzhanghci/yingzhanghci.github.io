@@ -375,3 +375,7 @@ footer{background:#fafafa}
  .entry,.case,.paper,.row,.work{break-inside:avoid}
  body{color:black}
 }
+
+.pub-rank{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 9px;margin-top:8px;font-size:13px;line-height:1.55;color:var(--muted)}
+.rank-link{display:inline-block;padding:1px 7px;border-radius:4px;background:#eff3ff;color:#2445b8;font-weight:600;letter-spacing:.01em;font-size:12.5px;white-space:nowrap}
+.rank-link:hover,.rank-link:focus-visible{background:#dde6ff;text-decoration:underline;text-underline-offset:2px}

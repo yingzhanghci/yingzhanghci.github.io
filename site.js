@@ -78,6 +78,14 @@ function papers(){
 function venue(p){
  return p.publication||({chi:'ACM Conference on Human Factors in Computing Systems',ea:'CHI Extended Abstracts',art:'ACM Multimedia · Interactive Art Track'})[p.type];
 }
+function paperRank(p){
+ const label=(url,name,detail='')=>'<div class="pub-rank">'+ext(url,name,'rank-link')+(detail?'<span>'+detail+'</span>':'')+'</div>';
+ if(p.type==='chi')return label('https://www.ccf.org.cn/Academic_Evaluation/HCIAndPC/','CCF-A');
+ if(p.venue==='HSSC')return label('https://www.iit.comillas.edu/publicacion/info_revista/en/902/Humanities_and_Social_Sciences_Communications','JCR Q1','SSCI · '+t('跨学科社会科学','Social Sciences, Interdisciplinary')+' · 2024 JIF');
+ if(p.venue==='IJHCI')return label('https://topj.lib.whu.edu.cn/show.asp?cat=sci&amp;id=4268','JCR Q1','SCIE · '+t('计算机科学（控制论）','Computer Science, Cybernetics')+' · 2024 JIF');
+ return '';
+}
+
 function listPapers(){
  const all=publications.filter(p=>filter==='all'||(filter==='first')===Boolean(p.first||p.student));
  const counts=$('#author-counts');
@@ -94,7 +102,7 @@ function listPapers(){
   return `<article class="paper">
    <div class="pub-kind">${p.venue}${p.type==='journal'?' '+p.year:''}<small>${p.accepted?t("已录用","Accepted"):p.type==='journal'?t("期刊论文","Journal article"):p.type==='ea'?t("扩展摘要","Extended abstract"):t('会议论文','Conference paper')}</small></div>
    <div class="pub-main"><h3 lang="en">${url?ext(url,p.title,'paper-link'):`<button data-project="${p.id}" aria-haspopup="dialog">${p.title}</button>`}</h3>
-   <p class="authors">${authors(p)}${p.student?` <span class="student">${t('第一学生作者（署名第二）','First student author (listed second)')}</span>`:''}</p>
+   ${paperRank(p)}<p class="authors">${authors(p)}${p.student?` <span class="student">${t('第一学生作者（署名第二）','First student author (listed second)')}</span>`:''}</p>
    <p class="source">${venue(p)}</p></div>
    <div class="pub-tools">${url?ext(url,p.doi?'DOI':t('预印本','Preprint'),'pill'):`<button class="pill" data-project="${p.id}">${t('详情','Details')}</button>`}
    <button class="copy" data-index="${publications.indexOf(p)}" title="${label}" aria-label="${label} · ${p.title}">${icon("copy")}</button></div></article>`
@@ -147,8 +155,7 @@ function experience(){
  ['2022 – 2025',t('基于人机联合认知的智能化产品概念创新设计理论与方法','Human–machine cognition for innovative product concept design'),t('国家重点研发计划 · 2022YFB3303300 · 项目参与人','National Key R&D Program of China · 2022YFB3303300 · Project member')]
 ].map(([date,name,org])=>item(date,name,org)).join('');
  const teaching=
- item('2024.09 – 2025.01',t('浙江大学 · 教学助理','Zhejiang University · Teaching assistant'),'')+
- item('2020.09 – 2022.12',t('东华大学 · 基础课程助教','Donghua University · Teaching assistant'),t('《材料与工艺》《色彩设计》等设计基础课程。','Design foundation courses including Materials and Processes and Color Design.'))+
+ item('2024.09 – 2025.01',t('浙江大学 ·《智能设计》课程助教','Zhejiang University · Teaching Assistant for Intelligent Design'),'')+
  item(t('拟授课程','Teaching interests'),t('人机交互设计与用户研究','HCI design and user research'),t('以古画修复为案例，讨论如何把专家访谈转化为原型，再通过对照实验检验初学者学到了什么。','Using Ink Restorer, I would show how to turn expert interviews into a prototype and design a controlled study of what beginners learn.'))+
  item(t('拟授课程','Teaching interests'),t('生成式人工智能与创意设计','Generative AI and creative design'),t('以同一句诗的不同构图为起点，比较文字提示、场景图编辑与手动调整如何影响创作选择。','I would use different compositions for the same poem to compare how prompts, scene graphs and manual edits shape creative choices.'))+
  item('2023.09',t('《人机混合增强人工智能》','Human–Machine Hybrid Augmented Intelligence'),t('参与编写人机协同创意设计与创意平台相关章节。西安电子科技大学出版社。','I contributed sections on human–AI creative design and creative platforms. Xidian University Press.'),'ISBN 978-7-5606-6942-7')+
