@@ -298,3 +298,80 @@ footer{background:#fafafa}
  html{scroll-behavior:auto}
  *,*::after,*::before{transition:none!important}
 }
+
+/* Reading view, project abstracts and CV timeline */
+:root{--ink:#151922;--muted:#586170;--body:#323946;--accent:#244eca;--wrap:min(85%,1100px)}
+.brand{gap:10px;letter-spacing:-.035em;font-weight:600;font-size:17px}
+.brand img{width:32px}
+.eyebrow{font:550 12px/1.4 var(--sans);color:var(--accent);letter-spacing:.115em;text-transform:uppercase;margin-bottom:15px}
+.intro-copy p{text-wrap:pretty}
+.intro-copy p+p{margin-top:12px}
+.brief{display:block;line-height:1.7;font-size:15px;margin:8px 0 12px;color:var(--body)}
+.work{align-self:start}
+.resultline{display:block;font-size:13px;color:var(--accent);font-weight:500;line-height:1.5}
+.action-detail{display:inline-flex;gap:6px;color:var(--accent);align-items:center;font-weight:500;font-size:15px;padding:6px 0;line-height:1.5}
+.action-detail:hover,.case button:hover,.contents a:hover{text-decoration:underline;text-underline-offset:4px}
+.experience-grid{display:grid;grid-template-columns:24% minmax(0,1fr);gap:4%}
+.experience-grid aside{position:sticky;top:calc(var(--nav) + 36px);align-self:start}
+.experience-grid .title{align-items:baseline;flex-wrap:wrap;gap:5px 10px}
+.contents{margin-top:28px;display:flex;flex-direction:column;border-left:1px solid var(--line);gap:4px}
+.contents a{margin-left:-1px;padding:7px 0 7px 18px;border-left:2px solid transparent;color:var(--muted);font-size:15px;line-height:1.5}
+.contents a[aria-current]{color:var(--accent);border-color:currentColor;font-weight:600}
+.chapter{scroll-margin-top:30px}
+.chapter+.chapter{margin-top:50px}
+.chapter-head{display:flex;gap:14px;align-items:baseline;padding-bottom:14px;border-bottom:1.5px solid var(--ink)}
+.chapter-head h3{font-size:24px;line-height:1.44;letter-spacing:-.035em;font-weight:600}
+.chapter-head span{color:var(--muted);font-size:16px;letter-spacing:-.02em}
+.entry{display:grid;gap:18px;grid-template-columns:154px 1fr;padding:21px 0}
+.entry+.entry,.series+.series{border-top:1px solid var(--line)}
+.when,.period,.caption,.case-name>span{font-size:14px;line-height:1.65;font-variant-numeric:tabular-nums;color:var(--muted)}
+.when{font-weight:500}
+.chapter h4{font-size:18px;line-height:1.45;letter-spacing:-.017em;font-weight:600;margin:0}
+.chapter p{font-size:16px;line-height:1.8;color:var(--body);margin-top:6px;text-wrap:pretty}
+.caption{margin-top:5px;color:var(--accent)}
+.series{padding:27px 0}
+.period,.case-name{display:flex;align-items:baseline;gap:4px 15px;flex-wrap:wrap}
+.period{margin-bottom:6px;color:var(--accent);font-weight:500}
+.period span{border-left:1px solid #c6d1f3;padding-left:15px}
+.series h4{font-size:21px}
+.cases{border-left:2px solid #e7ebf3;margin-top:22px;padding-left:23px}
+.case+.case{margin-top:21px}
+.case-name button,.case-name b{font-size:18px;line-height:1.45;font-weight:600;letter-spacing:-.025em}
+.case-name button{color:var(--accent)}
+.case-name button span{font-size:.8em}
+.chapter .case p{margin-top:5px}
+#service .entry{padding:15px 0}
+@media(max-width:980px){
+ .experience-grid{grid-template-columns:21% 75%}
+ .entry{grid-template-columns:135px 1fr;gap:12px}
+ .when{font-size:13px}
+ .brief,.chapter p{font-size:15px}
+}
+@media(max-width:720px){
+ .experience-grid{display:block}
+ .experience-grid aside{position:static;margin-bottom:35px}
+ .contents{flex-direction:row;flex-wrap:wrap;border:0;margin-top:13px;gap:3px 18px}
+ .contents a{border:0;font-size:14px;padding:3px 0;color:var(--accent)}
+ .entry{display:block;padding:17px 0}
+ .when{margin-bottom:4px}
+ .chapter h4,.case-name button,.case-name b{font-size:17px}
+ .chapter-head h3,.series h4{font-size:20px}
+ .chapter-head span{font-size:14px}
+ .chapter-head{padding-bottom:11px}
+ .chapter+.chapter{margin-top:31px}
+ .cases{margin-top:18px;padding-left:14px}
+ .case-name{gap:3px 12px}
+ .case-name>span,.period,.caption{font-size:13px}
+ .series{padding:21px 0}
+ .eyebrow{display:none}
+ .brief{margin:5px 0 7px}
+ .brand{font-size:16px}
+ .brand img{width:29px}
+}
+@media print{
+ #topbar,.contents,.copy,.pub-tools,.action-detail,#expand{display:none}
+ .experience-grid{display:block}
+ .experience-grid aside{position:static;margin-bottom:20px}
+ .entry,.case,.paper,.row,.work{break-inside:avoid}
+ body{color:black}
+}

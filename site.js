@@ -25,11 +25,11 @@ const scholarLink=()=>ext(scholarURL,icon('cap')+'Google Scholar','btn scholar')
 const heading=(zh,eng)=>`<div class="title"><h2>${t(zh,eng)}</h2>${en?'':`<span lang="en">${eng}</span>`}</div>`;
 const tabs=(key,items,selected)=>`<div class="tabs ${key}">${items.map(([v,name])=>`<button type="button" data-${key}="${v}" aria-pressed="${v==selected}">${name}</button>`).join('')}</div>`;
 const menu=[
- ['home','首页','Home'],['research','研究','Research'],['publications','论文','Publications'],['experience','经历','Experience'],['honors','荣誉与展览','Honors'],['contact','联系','Contact']
+ ['home','首页','Home'],['research','研究','Research'],['publications','论文','Publications'],['experience','学术经历','Experience'],['honors','荣誉与展览','Honors'],['contact','联系','Contact']
 ];
 function nav(){
  $('#topbar').innerHTML=`<div class="wrap bar">
- <a class="brand" href="#home"><img src="/assets/mark.svg" alt="Ying Zhang" width="40" height="24"></a>
+ <a class="brand" href="#home"><img src="/assets/mark.svg" alt="Ying Zhang" width="40" height="24"><span>Ying Zhang</span></a>
  <nav id="nav" aria-label="${t('站内导航','Main navigation')}">${menu.map(([id,zh,eng])=>`<a href="#${id}">${t(zh,eng)}</a>`).join('')}</nav>
  <a id="lang" href="${en?'/':'/en/'}" hreflang="${en?'zh-CN':'en'}" lang="${t("en","zh-CN")}" aria-label="${t("Switch to English","切换至中文")}"><span lang="zh-CN" class="zh">中</span><span class="slash">/</span><span lang="en" class="en">EN</span></a>
  <button id="menu" aria-controls="nav" aria-label="${t("导航菜单","Menu")}" aria-expanded="false">${icon("menu")}</button></div>`;
@@ -45,18 +45,20 @@ function activeSection(){
 }
 function updateActive(){
  const hash='#'+activeSection();
+ const chapter=chapters.map(c=>c[0]).filter(k=>$('#'+k)?.getBoundingClientRect().top<=154).pop()||'education';
+ $$('.contents a').forEach(a=>a.hash==='#'+chapter?a.setAttribute('aria-current','location'):a.removeAttribute('aria-current'));
  $$('#nav a').forEach(a=>{if(a.hash===hash){a.setAttribute("aria-current","location")}else{a.removeAttribute('aria-current')}});
 }
 
 function home(){
  $('.intro-text').innerHTML=`
- <h1>${t('张颖 <span lang="en">Ying Zhang</span>','Ying Zhang <span lang="zh-CN">张颖</span>')}</h1>
+ <div class="eyebrow">Human–Computer Interaction</div><h1>${t('张颖 <span lang="en">Ying Zhang</span>','Ying Zhang <span lang="zh-CN">张颖</span>')}</h1>
  <div class="intro-copy"><p>${t('我在<a href="#experience" data-edu>浙江大学</a>攻读人工智能博士学位，目前在<a href="#experience" data-edu>牛津大学</a><span class="unit">实验心理学系</span>访学，合作导师是 Charles&nbsp;Spence 教授。','I’m a PhD student in Artificial Intelligence at <a href="#experience" data-edu>Zhejiang University</a>. I’m currently visiting the Department of Experimental Psychology at the <a href="#experience" data-edu>University of Oxford</a>, where I work with Professor Charles&nbsp;Spence.')}</p>
  <p>${t('我的研究聚焦<strong>人机交互（HCI）</strong>与<strong>人智协同创作</strong>。我关注人们如何在使用 AI 时保留自己的判断。为此，我设计了让人们比较画作解读、为诗句构图和体验古画修复的交互工具。','I study <strong>human–computer interaction (HCI)</strong> and <strong>human–AI creativity</strong>. I design tools that let people question AI interpretations of art, compose images from poetry and practice restoring paintings while making their own creative decisions.')}</p></div>
  <div class="actions">
  <div class="mail-links">${emails.map(address=>`<a class="btn" href="mailto:${address}">${icon('mail')}${address}</a>`).join('')}</div>
  ${scholarLink()}
- ${cv(en,'btn',t('下载简历','Download CV'))}
+ ${cv(en,'btn',t('下载简历','Download CV'))}<a class="action-detail" href="#experience">${t('学术经历','Experience')} ↓</a>
  </div>`;
 }
 function projects(){
@@ -65,7 +67,7 @@ function projects(){
  <div class="works">${research.map((p,i)=>`<button class="work" data-project="${p.id}" aria-haspopup="dialog">
  <span class="art"><img src="/assets/${i===1?'egrets':p.image}.jpg" alt="${i===1?t('一行白鹭上青天','Egrets in flight against the blue sky'):tr(p.alt)}"></span>
  <span class="work-title"><span>${p.name}</span><span class="venue">${p.venue}</span></span>
- <span class="topic">${tr(p.topic)}</span></button>`).join('')}</div>`;
+ <span class="topic">${tr(p.topic)}</span><span class="brief">${tr(p.brief)}</span><span class="resultline">${tr([["54 人组间实验","54 participants"],["6 位专家访谈 · 60 人对照实验","6 expert interviews · 60 readers"],["306 份问卷 · 60 名初学者","306 survey responses · 60 beginners"]][i])}　↗</span></button>`).join('')}</div>`;
 }
 
 
@@ -103,41 +105,63 @@ function listPapers(){
 function rows(data){
  return `<div class="rows">${data.map(([date,subject,info])=>`<article class="row"><div class="date">${date}</div><div><h3>${subject}</h3><p>${info}</p></div></article>`).join('')}</div>`;
 }
+const chapters=[
+ ['education','教育与访学','Education'],
+ ['research-experience','研究项目','Research projects'],
+ ['grants','科研基金','Research grants'],
+ ['teaching','教学与著作','Teaching & books'],
+ ['ip','专利与著作权','Intellectual property'],
+ ['service','学生工作','Student leadership']
+];
 function experience(){
- $('#experience').innerHTML=`<div class="section-head">${heading("学术经历","Experience")}${tabs('exp',[[0,t('教育与访学','Education')],[1,t('科研经历','Research')],[2,t('基金项目','Grants')],[3,t('教学与著作','Teaching & books')]],currentExp)}</div><div id="history"></div>`;
- listExperience();
-}
-function listExperience(){
- const data=[
- [
- ['2026.10 – 2027.10',t('牛津大学 · 实验心理学系','University of Oxford · Department of Experimental Psychology'),
-  t('访问博士生，与 Charles Spence 教授合作开展食品相关研究。预计于 2027 年 10 月 5 日结束访学。','Visiting PhD student collaborating with Professor Charles Spence on food research. The visit runs from 5 October 2026 to 5 October 2027 (expected).')],
- ['2024.09 – 2028.03',t('浙江大学 · 人工智能','Zhejiang University · Artificial Intelligence'),t('博士研究生，专业排名 1/22，预计于 2028 年 3 月毕业。','PhD student, ranked 1st out of 22 in the program. Expected graduation in March 2028.')],
- ['2023.09 – 2024.09',t('浙江大学 · 工业工程','Zhejiang University · Industrial Engineering'),t('硕士阶段专业排名 1/40，2024 年 9 月转入博士阶段。','Ranked 1st out of 40 in the master’s program before transferring to the PhD program in September 2024.')],
- ['2019.09 – 2023.06',t('东华大学 · 艺术与科技','Donghua University · Art and Technology'),t('本科，专业排名 1/31。','Undergraduate degree, ranked 1st out of 31 in the program.')]
- ],[
- [t('项目负责人','Project lead'),t('从看画到读诗 · PrismART 与 PoemPalette','Interpreting paintings and poems · PrismART and PoemPalette'),
-  t('同一幅画可以有几种解读？同一句诗又能画成什么样？我设计了两种交互方式，让观者通过对话比较不同观点，让读者通过调整构图表达自己的理解。','I designed two ways for people to explore interpretations. Viewers can question AI agents who disagree about a painting. Readers can change the composition of an illustration to express their reading of a poem.')],
- [t('项目负责人','Project lead'),t('古画虚拟修复 · Ink Restorer 与 InkRenew','Virtual painting conservation · Ink Restorer and InkRenew'),
-  t('我先把传统修复工序做成初学者能亲手操作的工具，随后研究如何在补绘时保留原作的笔墨风格。InkRenew 利用 10 位画家的 273 幅作品训练风格模型。34 人对照实验中，AI 辅助组对工具效率的评分更高。','I first translated traditional conservation techniques into interactive steps. I then studied how to retain a painter’s brushwork when filling gaps. InkRenew uses style models trained on 273 works by ten painters. In a study of 34 beginners, the AI group gave higher efficiency ratings.')],
- [t('第一学生作者','First student author'),t('在生成过程中修改图像 · RealtimeGen','Editing images as they emerge · RealtimeGen'),
-  t('商业美术师可以在图像生成途中用 Photoshop 修改中间结果，再让模型沿着修改后的画面继续生成。在 20 人对照研究中，创作者对 RealtimeGen 的易用性评分高于 Stable Diffusion。','Commercial artists can edit an intermediate image in Photoshop, then resume generation from their edits. In a study with 20 creators, RealtimeGen earned higher usability ratings than Stable Diffusion.')],
- [t('第一作者 · 准备投稿','First author · In preparation'),'ModelPainter: Specifying and Reviewing Changes to AI-Generated 3D Objects in Virtual Reality',
-  t('用户想给玩具熊加上翅膀，画面里的花却也移动了。我研究创作者如何在虚拟现实中标记要改动的部位，并从不同视角检查模型是否改变了其他细节。','When one creator added wings to a bear, a flower moved too. I study how creators mark the part of a 3D object they want to revise and use different viewpoints to check what else changed.') + ' <span lang="en" class="prep-authors">Ying Zhang, Jiesi Zhang, Zejian Li, et al.</span>'],
- [t('合作研究','Collaborations'),t('借助图像讲故事 · NarrAid 与 COSMIC 1001','Telling stories through images · NarrAid and COSMIC 1001'),
-  t('NarrAid 把零散词语变成情境图，帮助失语症人士和照护者一起确认故事细节。在 COSMIC 1001 互动装置中，观众可以从航天史料出发，创作一则来自未来的新闻。','NarrAid turns fragments of speech into scenes so people with aphasia and their caregivers can check story details together. In the COSMIC 1001 installation, visitors draw on spaceflight archives to create news stories from an imagined future.')]
- ],[
+ const chapter=(i,body)=>{const [id,zh,name]=chapters[i];return `<section id="${id}" class="chapter"><div class="chapter-head"><h3>${t(zh,name)}</h3>${en?'':'<span>'+name+'</span>'}</div>${body}</section>`};
+ const item=(when,title,detail,tag='')=>`<article class="entry"><div class="when">${when}</div><div class="record"><h4>${title}</h4>${detail?'<p>'+detail+'</p>':''}${tag?'<div class="caption">'+tag+'</div>':''}</div></article>`;
+ const group=(dates,role,name,children)=>`<article class="series"><div class="period">${dates}<span>${role}</span></div><h4>${name}</h4><div class="cases">${children}</div></article>`;
+ const work=(name,label,summary,idx=-1)=>`<div class="case"><div class="case-name">${idx<0?'<b>'+name+'</b>':'<button aria-haspopup="dialog" data-project="'+research[idx].id+'">'+name+' <span aria-hidden="true">↗</span></button>'}<span>${label}</span></div><p>${summary}</p></div>`;
+ const lead=t('项目负责人','Project lead');
+ const first=t('第一作者','First author');
+ const edu=
+ item('2026.10 – 2027.10',t('牛津大学','University of Oxford'),t('实验心理学系访问博士生，与 Charles Spence 教授合作开展食品感知研究。','Visiting PhD student in the Department of Experimental Psychology. I work with Professor Charles Spence on food perception.'),t('预计于 2027 年 10 月 5 日结束访学','Expected end of visit · 5 October 2027'))+
+ item('2024.09 – 2028.03',t('浙江大学','Zhejiang University'),t('人工智能专业博士研究生，预计 2028 年 3 月毕业。','PhD in Artificial Intelligence, expected March 2028.'),t('专业排名 1 / 22','Program rank 1 / 22'))+
+ item('2023.09 – 2024.09',t('浙江大学','Zhejiang University'),t('工业工程专业硕士阶段，2024 年 9 月转入博士阶段。','Graduate study in Industrial Engineering. I transferred to the PhD program in September 2024.'),t('专业排名 1 / 40　·　均分 93.125 / 100','Program rank 1 / 40 · Average 93.125 / 100'))+
+ item('2019.09 – 2023.06',t('东华大学','Donghua University'),t('艺术与科技专业本科。','Undergraduate study in Art and Technology.'),t('专业排名 1 / 31　·　GPA 4.16 / 5.0','Program rank 1 / 31 · GPA 4.16 / 5.0'));
+ const projects=
+ group('2023.03 – 2025.09',lead,t('艺术鉴赏与诗画创作','Interpreting paintings and poems'),
+ work('PrismART','CHI 2027 · '+t('已录用','Accepted')+' · '+first,t('我设计了六个可对话的 AI 角色。观看同一幅画时，观者可以让画家和历史学家分别指出画面中的依据。我们将 54 名艺术爱好者分为两组，多角色组的自评认知投入度高于单角色组（5.99 对 5.30，p = .003）。','I designed six AI roles that viewers can question about a painting. In a study of 54 art enthusiasts, viewers who talked to multiple roles reported higher cognitive engagement than those who talked to one (5.99 vs. 5.30, p = .003).'),0)+
+ work('PoemPalette','CHI 2026 · '+first,t('访谈 6 位专家后，我把诗中的意象和关系做成可编辑的场景图。60 名读者分别尝试为中国古诗或日本俳句配画。两种诗歌的读者都认为，与另两种工具相比，PoemPalette 更能帮助他们探索不同的构图思路。','After interviewing six experts, I represented poetic imagery and relationships in an editable scene graph. In a study of 60 readers illustrating Chinese poetry or Japanese haiku, both groups rated PoemPalette above two alternatives for exploring creative ideas.'),1))+
+ group('2023.03 – 2025.09',lead,t('让创作者介入生成过程','Giving artists control during generation'),
+ work('RealtimeGen','IJHCI 2025 · '+t('第一学生作者，署名第二','First student author, listed second'),t('我设计了能在图像生成途中接入 Photoshop 的工具。商业美术师可以先改构图或色彩，再让模型沿着修改继续生成。20 人对照实验中，创作者对系统易用性的评分高于 Stable Diffusion。','I designed a tool that lets commercial artists pause image generation, edit a composition in Photoshop and resume from that edit. In a controlled study with 20 participants, artists rated it easier to use than Stable Diffusion.'))+
+ work('ModelPainter',t('准备投稿','In preparation')+' · '+first,t('为玩具熊添一对翅膀时，旁边的花为什么也移动了？我根据 10 位艺术爱好者的反馈设计了 VR 标注工具，并结合访谈和创作中间稿，分析视角切换如何影响人们发现局部修改引起的意外变化。','When an artist adds wings to a bear, why does a nearby flower move too? Feedback from ten art enthusiasts informed my VR annotation tool. I used interviews and intermediate models to study how changes in viewpoint can hide unintended edits.')))+
+ group('2022.06 – 2025.09',lead,t('中国古画虚拟修复','Virtual conservation of Chinese paintings'),
+ work('Ink Restorer','CHI 2025 · '+first,t('我分析了 306 份问卷，访谈了 4 位修复专家，把洗、揭、补、全四道工序转化为可操作的数字工具。60 名初学者参与对照实验，3 位专家评价修复作品。结果显示，保留传统工序有助于初学者理解修复技艺。','I analyzed 306 survey responses and interviewed four conservators to translate cleaning, lifting, patching and retouching into digital tools. Sixty beginners tested three versions and three experts evaluated the works. Following the original steps helped beginners understand the craft.'),2)+
+ work('InkRenew','HSSC 2026 · '+first,t('我整理了 10 位画家的 273 幅作品，用 LoRA 微调 SDXL，让补绘区域更贴近原作的笔墨风格。34 人对照实验中，AI 辅助组对工具效率的评分更高（5.86 对 4.02），作品的整体色彩也更一致。','I assembled 273 works by ten painters and used LoRA to fine-tune SDXL for stylistically consistent inpainting. In a study with 34 participants, the AI-assisted group rated efficiency higher (5.86 vs. 4.02) and produced more consistent color across restored works.')))+
+ group('2023 – 2026',t('合作研究','Collaborator'),t('视觉叙事与数字艺术','Visual storytelling and digital art'),
+ work('3DInkGen','CHI 2026',t('初学者从水墨画中选取元素，通过草图生成三维形体，再为它们添加笔墨质感。16 人对照实验中，参与者认为系统比 InkBrush 插件更易学、更易用。','Beginners turn elements of ink paintings into 3D forms through sketching, then add ink textures. In a 16-person study, users rated the system easier to learn and use than the InkBrush plugin.'))+
+ work('NarrAid','CHI EA 2026',t('系统把零散词语转化为叙事情境图。6 组失语症人士与照护者参与初步研究，借助画面共同核对故事细节。','NarrAid turns fragments of speech into illustrated scenes. Six pairs of people with aphasia and their caregivers tried using the images to check story details together.'))+
+ work('COSMIC 1001','ACM MM 2026 · Interactive Art',t('观众查阅航天史料，选择年份和目标星体，再借助生成式 AI 写一则未来新闻。不同观众的报道汇入同一个展区。','Visitors choose a year and destination from spaceflight archives and use generative AI to imagine a news story from the future. Their reports form a shared exhibition.'))+
+ work('Magical Brush','CHI 2023',t('团队把 17 种意象转化为符号画笔。60 人实验显示，初学者对自己完成的现代中国画更满意。','Our team created brushes from 17 visual motifs. A study of 60 participants found that beginners were more satisfied with their finished paintings.'))+
+ work('3Storyflow',t('准备投稿 · 合作作者','In preparation · Co-author'),t('研究如何用 AI 辅助构思用户故事，并将故事转化为用户体验设计中的分镜。','We explore how AI can help designers develop user stories for UX storyboards.')));
+ const grants=[
  ['2026.01 – 2029.12',t('融入多源领域知识的古画虚拟修复关键技术','Integrating domain knowledge from multiple sources into virtual restoration of ancient paintings'),t('国家自然科学基金面上项目 · 62576306 · 项目参与人','NSFC General Program · 62576306 · Project member')],
  ['2024 – 2026',t('基于混合孪生的智能驾驶动态功能与性能虚拟验证工具链开发','Hybrid twins for virtual validation of intelligent driving functions and performance'),t('浙江省“尖兵”“领雁”研发攻关计划 · 2024C01250 (SD2) · 项目参与人','Zhejiang Provincial R&D Program · 2024C01250 (SD2) · Project member')],
  ['2022 – 2025',t('基于人机联合认知的智能化产品概念创新设计理论与方法','Human–machine cognition for innovative product concept design'),t('国家重点研发计划 · 2022YFB3303300 · 项目参与人','National Key R&D Program of China · 2022YFB3303300 · Project member')]
- ],[
- ['2024.09 – 2025.01',t('教学助理','Teaching assistant'),t('浙江大学','Zhejiang University')],
- ['2023.09',t('《人机混合增强人工智能》','Human–Machine Hybrid Augmented Intelligence'),t('参与编写人机协同创意设计与创意平台相关章节。西安电子科技大学出版社。','Contributed sections on human–AI creative design and creative platforms. Xidian University Press.')],
- ['2023.08',t('《博弈论：亚运竞技主题数字艺术展》','Game Theory — A Digital Art Exhibition on the Asian Games'),t('参与撰写“人工智能简史”部分。浙江大学出版社。','Contributed to “A Brief History of Artificial Intelligence.” Zhejiang University Press.')],
- ['2020.09 – 2022.12',t('基础课程助教','Teaching assistant in design foundations'),t('东华大学，《材料与工艺》《色彩设计》等课程。','Donghua University. Courses included Materials and Processes and Color Design.')]
- ]];
- $('#history').innerHTML=rows(data[currentExp]);
+].map(([date,name,org])=>item(date,name,org)).join('');
+ const teaching=
+ item('2024.09 – 2025.01',t('浙江大学 · 教学助理','Zhejiang University · Teaching assistant'),'')+
+ item('2020.09 – 2022.12',t('东华大学 · 基础课程助教','Donghua University · Teaching assistant'),t('《材料与工艺》《色彩设计》等设计基础课程。','Design foundation courses including Materials and Processes and Color Design.'))+
+ item(t('拟授课程','Teaching interests'),t('人机交互设计与用户研究','HCI design and user research'),t('以古画修复为案例，讨论如何把专家访谈转化为原型，再通过对照实验检验初学者学到了什么。','Using Ink Restorer, I would show how to turn expert interviews into a prototype and design a controlled study of what beginners learn.'))+
+ item(t('拟授课程','Teaching interests'),t('生成式人工智能与创意设计','Generative AI and creative design'),t('以同一句诗的不同构图为起点，比较文字提示、场景图编辑与手动调整如何影响创作选择。','I would use different compositions for the same poem to compare how prompts, scene graphs and manual edits shape creative choices.'))+
+ item('2023.09',t('《人机混合增强人工智能》','Human–Machine Hybrid Augmented Intelligence'),t('参与编写人机协同创意设计与创意平台相关章节。西安电子科技大学出版社。','I contributed sections on human–AI creative design and creative platforms. Xidian University Press.'),'ISBN 978-7-5606-6942-7')+
+ item('2023.08',t('《博弈论：亚运竞技主题数字艺术展》','Game Theory — A Digital Art Exhibition on the Asian Games'),t('参与撰写“人工智能简史”部分。浙江大学出版社。','I contributed to “A Brief History of Artificial Intelligence.” Zhejiang University Press.'),'ISBN 978-7-308-24174-8');
+ const ip=
+ item(t('发明专利申请','Patent applications'),t('参与申请 3 项','Co-applicant on three inventions'),t('基于人工智能的中国古画修复方法、人工智能在诗画一律诗歌创意教学中的应用、后疫情时代的共享汽车设计。','AI-assisted conservation of Chinese paintings, AI in creative poetry education through painting, and post-pandemic car sharing design.'))+
+ item(t('实用新型专利','Utility model'),t('多功能双子椅','Multifunctional twin chair'),t('第一发明人','First inventor')+' · 202220579022.8')+
+ item(t('外观设计专利','Design patent'),t('玩具场景（车展）','Toy scene (car show)'),t('第一设计人','First designer')+' · 202230144849.1')+
+ item(t('著作权','Copyright'),t('会展管理服务系统、《人物谱》《人物 IP 形象》','Exhibition management software and character illustrations'),t('软件著作权 1 项、作品著作权 2 项，均为第一作者。','First author on one software registration and two works of visual art.'));
+ const service=item('2024 – 2025',t('博士班班长','PhD class representative'),'')+item('2023 – 2024',t('班级组织委员','Class activities coordinator'),'')+item('2019 – 2023',t('学生会主席','Student union president'),'');
+ $('#experience').innerHTML=`<div class="experience-grid"><aside>${heading('学术经历','Experience')}<div class="contents" aria-label="${t('经历目录','Experience index')}">${chapters.map(([id,z,e])=>`<a href="#${id}">${t(z,e)}</a>`).join('')}</div></aside><div id="history">${[edu,projects,grants,teaching,ip,service].map((b,i)=>chapter(i,b)).join('')}</div></div>`;
 }
+
 function honors(){
  $('#honors').innerHTML=`<div class="section-head">${heading('荣誉与展览','Honors & Exhibitions')}</div>`+rows([
   ['2026.12 – 2027.02',ext(t('https://www.mct.gov.cn/whzx/whyw/202612/t20261218_967976.htm','https://en.caa.edu.cn/info/6651/16189.htm'),t('第五届中国设计大展及公共艺术专题展','The 5th China Design Exhibition and Public Art Thematic Exhibition')),t('参展作品《墨境新生》 · 文化和旅游部主办 · 杭州','Exhibited work, <em>Mo Jing Xin Sheng</em> (墨境新生). Organized by the Ministry of Culture and Tourism in Hangzhou.')],
@@ -226,14 +250,11 @@ document.addEventListener("click",e=>{
   if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
   e.preventDefault();
   const active=activeSection();
-  const anchor=['research-experience','grants','teaching'].indexOf(location.hash.slice(1))>=0;
-  const section=(anchor&&active==='publications'||active==='experience')?
-   ['experience','research-experience','grants','teaching'][currentExp]:active;
+  const section=active==='experience'?($('.contents a[aria-current]')?.hash.slice(1)||active):active;
   location.assign((en?'/':'/en/')+(section==='home'?'':'#'+section));
   return;
  }
  if(a.classList.contains('more-link')){filter='all';expand=true;papers()}
- if(a.hasAttribute("data-edu")){currentExp=0;experience()}
  if(data.project)project(data.project);
  if(a.id==='close')$('#details').close();
  if(data.role){markTab(a);$('#prompt').textContent=roles[+data.role][2+Number(en)]}
@@ -243,10 +264,7 @@ document.addEventListener("click",e=>{
   $('#verse-translation').textContent=en?line[1]:'杜甫《绝句》';
  }
  if(data.filter){filter=data.filter;expand=false;markTab(a);listPapers()}
- if(data.exp){
-  currentExp=+data.exp;markTab(a);listExperience();
-  history.replaceState(null,'',['#experience','#research-experience','#grants','#teaching'][currentExp]);
- }
+
  if(a.id==='expand'){
   expand=!expand;listPapers();
   if(!expand)$('#publications').scrollIntoView();
@@ -272,6 +290,4 @@ function onScroll(){
 window.addEventListener('scroll',onScroll,{passive:true});
 window.addEventListener('resize',()=>{if(innerWidth>890&&$('#nav').classList.contains('open'))toggleMenu(false);onScroll()});
 render();
-if(currentExp>0)requestAnimationFrame(()=>$('#experience').scrollIntoView({behavior:'instant'}));
-else if(menu.some(([id])=>location.hash==='#'+id))requestAnimationFrame(()=>$(location.hash).scrollIntoView({behavior:'instant'}));
-
+if([...menu,...chapters].some(([id])=>location.hash==='#'+id))requestAnimationFrame(()=>$(location.hash).scrollIntoView({behavior:'instant'}));
